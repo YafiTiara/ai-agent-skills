@@ -17,6 +17,9 @@ Each skill bundles practical engineering checklists, guardrails, and step-by-ste
 | [`clean-prose-humanizer`](skills/clean-prose-humanizer/SKILL.md) | Technical & UX writing | Editing READMEs, docs, PRDs, and microcopy so text sounds direct and free of stock AI clichés. |
 | [`content-motion-studio`](skills/content-motion-studio/SKILL.md) | Short-form & motion | Scripting short-form developer content and building programmatic motion graphics with Remotion. |
 | [`caveman-mode`](skills/caveman-mode/SKILL.md) | Token compression | Opt-in ultra-concise telegraphic mode for rapid debugging, short commits, PR reviews, and memory compression. |
+| [`skripsi-architect-playbook`](skills/skripsi-architect-playbook/SKILL.md) | Academic thesis drafting | Writing or revising quantitative thesis chapters (BAB I–V) per micro-block using structural slot-filling and lexical cohesion. |
+| [`skripsi-mendeley-architect`](skills/skripsi-mendeley-architect/SKILL.md) | Thesis citations & Word XML | Drafting academic sections with PDF page verification and injecting live Mendeley Cite v3 XML citations into `.docx`. |
+| [`word-feb-unj-layout`](skills/word-feb-unj-layout/SKILL.md) | Word `.docx` formatting | Formatting thesis documents to FEB UNJ guidelines (section breaks, multilevel headings, OMML equations, academic tables, captions). |
 
 ## Installation
 
@@ -59,8 +62,17 @@ skills/
 ├── project-memory-mapper/SKILL.md
 ├── replica-mvp-architect/SKILL.md
 ├── security-predeploy-audit/SKILL.md
+├── skripsi-architect-playbook/
+│   ├── SKILL.md
+│   └── references/
+├── skripsi-mendeley-architect/
+│   ├── SKILL.md
+│   └── scripts/
 ├── surgical-dev-workflow/SKILL.md
-└── ui-craft-antislop/SKILL.md
+├── ui-craft-antislop/SKILL.md
+└── word-feb-unj-layout/
+    ├── SKILL.md
+    └── scripts/
 ```
 
 ## Contributing & Credits
