@@ -126,6 +126,61 @@ def make_citation_key(
         suffix_ord += 1
 
 
+def pick_pdf_url(work: dict[str, Any]) -> str:
+    """Pick the best candidate PDF URL from OpenAlex location fields."""
+    candidates: list[str] = []
+    best_oa = work.get("best_oa_location") or {}
+    primary_loc = work.get("primary_location") or {}
+    oa_info = work.get("open_access") or {}
+
+    for loc in (best_oa, primary_loc):
+        pdf_url = (loc.get("pdf_url") or "").strip()
+        if pdf_url:
+            candidates.append(pdf_url)
+
+    oa_url = (oa_info.get("oa_url") or "").strip()
+    if oa_url and oa_url not in candidates:
+        candidates.append(oa_url)
+
+    for loc in work.get("locations") or []:
+        pdf_url = (loc.get("pdf_url") or "").strip()
+        if pdf_url and pdf_url not in candidates:
+            candidates.append(pdf_url)
+
+    return candidates[0] if candidates else ""
+
+
+def download_pdf(url: str, dest_path: Path) -> tuple[bool, str]:
+    """Download a PDF URL to dest_path, verifying PDF signature."""
+    if not url:
+        return False, "no OA/PDF URL"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            ),
+            "Accept": "application/pdf,*/*;q=0.8",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            content_type = (resp.headers.get("Content-Type") or "").lower()
+            data = resp.read()
+    except urllib.error.HTTPError as exc:
+        return False, f"HTTP {exc.code}"
+    except Exception as exc:  # noqa: BLE001
+        return False, str(exc)
+
+    if data[:4] != b"%PDF" and "application/pdf" not in content_type:
+        return False, f"not a PDF ({content_type or 'unknown content-type'})"
+
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    dest_path.write_bytes(data)
+    return True, str(dest_path)
+
+
 def work_to_bibtex(
     work: dict[str, Any],
     used_keys: set[str],
@@ -161,8 +216,9 @@ def work_to_bibtex(
 
     oa_info = work.get("open_access") or {}
     oa_url = (oa_info.get("oa_url") or "").strip()
+    pdf_url = pick_pdf_url(work)
     landing_url = (primary_loc.get("landing_page_url") or work.get("id") or "").strip()
-    url = oa_url or landing_url
+    url = pdf_url or oa_url or landing_url
 
     fields: list[tuple[str, str]] = []
     if authors_str:
@@ -205,6 +261,7 @@ def work_to_bibtex(
         "venue": venue,
         "doi": doi,
         "oa_url": oa_url,
+        "pdf_url": pdf_url,
     }
     return "\n".join(lines), summary
 
@@ -287,6 +344,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Include reconstructed abstract field in .bib entries",
     )
+    parser.add_argument(
+        "--download-dir",
+        "-d",
+        help="Optional directory to download Open Access PDFs into (e.g. _referensi)",
+    )
     parser.add_argument("--mailto", help="Optional email for OpenAlex polite pool")
     return parser.parse_args()
 
@@ -322,13 +384,22 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n\n".join(entries) + "\n", encoding="utf-8")
 
+    download_dir = Path(args.download_dir) if args.download_dir else None
+    if download_dir:
+        download_dir.mkdir(parents=True, exist_ok=True)
+        for item in summaries:
+            pdf_dest = download_dir / f"{item['key']}.pdf"
+            ok, info = download_pdf(item["pdf_url"], pdf_dest)
+            item["pdf_status"] = f"downloaded -> {pdf_dest.name}" if ok else f"skipped ({info})"
+
     print(f"Saved {len(entries)} BibTeX entries to {out_path.resolve()}")
     for i, item in enumerate(summaries, start=1):
         doi_part = f" | DOI: {item['doi']}" if item["doi"] else ""
         oa_part = f" | OA: {item['oa_url']}" if item["oa_url"] else ""
+        pdf_part = f" | PDF: {item['pdf_status']}" if "pdf_status" in item else ""
         print(
             f"{i}. [{item['key']}] ({item['year']}, cited: {item['cited_by']}) "
-            f"{item['title']} — {item['venue']}{doi_part}{oa_part}"
+            f"{item['title']} — {item['venue']}{doi_part}{oa_part}{pdf_part}"
         )
     return 0
 
