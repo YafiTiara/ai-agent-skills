@@ -20,6 +20,7 @@ Each skill bundles practical engineering checklists, guardrails, and step-by-ste
 | [`skripsi-architect-playbook`](skills/skripsi-architect-playbook/SKILL.md) | Academic thesis drafting | Writing or revising quantitative thesis chapters (BAB I–V) per micro-block using structural slot-filling and lexical cohesion. |
 | [`skripsi-mendeley-architect`](skills/skripsi-mendeley-architect/SKILL.md) | Thesis citations & Word XML | Drafting academic sections with PDF page verification and injecting live Mendeley Cite v3 XML citations into `.docx`. |
 | [`word-feb-unj-layout`](skills/word-feb-unj-layout/SKILL.md) | Word `.docx` formatting | Formatting thesis documents to FEB UNJ guidelines (section breaks, multilevel headings, OMML equations, academic tables, captions). |
+| [`openalex-bib-finder`](skills/openalex-bib-finder/SKILL.md) | Literature search & BibTeX | Querying OpenAlex API (no API key) with year/citation/OA filters and exporting clean `.bib` files for Mendeley, Zotero, or LaTeX. |
 
 ## Installation
 
@@ -60,6 +61,9 @@ skills/
 ├── clean-prose-humanizer/SKILL.md
 ├── content-motion-studio/SKILL.md
 ├── project-memory-mapper/SKILL.md
+├── openalex-bib-finder/
+│   ├── SKILL.md
+│   └── scripts/
 ├── replica-mvp-architect/SKILL.md
 ├── security-predeploy-audit/SKILL.md
 ├── skripsi-architect-playbook/
